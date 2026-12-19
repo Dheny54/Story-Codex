@@ -1,0 +1,79 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "meta": {
+          "account": {
+            ".validate": "newData.hasChildren(['uid', 'updatedAt']) && newData.child('uid').val() === $uid"
+          },
+          "migration": {
+            ".validate": "newData.hasChildren(['version', 'migratedAt'])"
+          },
+          "preferences": {
+            ".validate": "newData.hasChildren(['updatedAt'])"
+          }
+        },
+        "projects": {
+          "$projectId": {
+            ".indexOn": ["updatedAt"],
+            "meta": {
+              ".validate": "newData.hasChildren(['id', 'name', 'updatedAt']) && newData.child('id').isString() && newData.child('id').val().length > 0 && newData.child('name').isString()"
+            },
+            "records": {
+              "$storeName": {
+                ".indexOn": ["updatedAt"],
+                "$recordId": {
+                  ".validate": "newData.hasChildren(['id']) && newData.child('id').isString() && newData.child('id').val().length > 0"
+                }
+              }
+            },
+            "assets": {
+              "$assetId": {
+                ".validate": "newData.hasChildren(['id', 'updatedAt']) && newData.child('id').isString() && newData.child('id').val().length > 0"
+              }
+            },
+            "tombstones": {
+              "$tombstoneKey": {
+                ".validate": "newData.hasChildren(['storeName', 'recordId', 'deletedAt'])"
+              }
+            }
+          }
+        },
+        "nomen": {
+          "profiles": {
+            "$itemId": {
+              ".validate": "newData.hasChildren(['id', 'name']) && newData.child('id').isString() && newData.child('id').val().length > 0"
+            }
+          },
+          "catalog": {
+            "$itemId": {
+              ".validate": "newData.hasChildren(['id', 'name']) && newData.child('id').isString() && newData.child('id').val().length > 0"
+            }
+          },
+          "planetsSystem": {
+            "$orbitKey": {
+              ".validate": "newData.hasChildren(['orbitPosition'])"
+            }
+          },
+          "families": {
+            "$itemId": {
+              ".validate": "newData.hasChildren(['id', 'familyName']) && newData.child('id').isString() && newData.child('id').val().length > 0"
+            }
+          },
+          "tombstones": {
+            "$tombstoneKey": {
+              ".validate": "newData.hasChildren(['dataset', 'itemId', 'deletedAt'])"
+            }
+          },
+          "meta": {
+            ".validate": "newData.hasChildren(['updatedAt'])"
+          }
+        }
+      }
+    }
+  }
+}

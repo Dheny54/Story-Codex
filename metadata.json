@@ -1,0 +1,8 @@
+{
+  "name": "Remix RemIX Story Codex V3.2 backup(dhe)",
+  "description": "Enciclopédia pessoal e modular de worldbuilding, fichas de personagens e planejamento narrativo 100% offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,1435 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-cinzel: 'Cinzel', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* ==========================================================================
+   LAYER A: DESIGN SYSTEM (SHARED STRUCTURE, SPACING, ACCESSIBILITY & LAYOUT)
+   ========================================================================== */
+:root {
+  --codex-project-font: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Shared Functional Typography Tokens (overridden aesthetically by Theme System) */
+  --theme-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --theme-font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --theme-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Shared Radius & Spacing Rhythm */
+  --theme-radius-sm: 0.375rem;
+  --theme-radius-md: 0.5rem;
+  --theme-radius-lg: 0.75rem;
+
+  /* Semantic Status Colors (guaranteed contrast, adjusted in light vs dark themes) */
+  --semantic-success-fg: #34d399;
+  --semantic-success-bg: rgba(16, 185, 129, 0.12);
+  --semantic-success-border: rgba(16, 185, 129, 0.32);
+  --semantic-warn-fg: #fbbf24;
+  --semantic-warn-bg: rgba(245, 158, 11, 0.12);
+  --semantic-warn-border: rgba(245, 158, 11, 0.34);
+  --semantic-danger-fg: #fb7185;
+  --semantic-danger-bg: rgba(244, 63, 94, 0.12);
+  --semantic-danger-border: rgba(244, 63, 94, 0.32);
+  --semantic-info-fg: #60a5fa;
+  --semantic-info-bg: rgba(59, 130, 246, 0.12);
+  --semantic-info-border: rgba(59, 130, 246, 0.32);
+
+  /* Graph & Genealogy Canvas Variables (harmonized per theme) */
+  --graph-canvas-bg: #0c0d11;
+  --graph-grid-dot: rgba(255, 255, 255, 0.08);
+  --graph-overlay-bg: rgba(18, 19, 24, 0.92);
+  --graph-overlay-border: rgba(255, 255, 255, 0.12);
+  --graph-card-bg: rgba(255, 255, 255, 0.05);
+  --graph-card-hover-bg: rgba(255, 255, 255, 0.10);
+  --graph-text: #f4f4f5;
+  --graph-text-muted: #a1a1aa;
+  --graph-input-bg: rgba(0, 0, 0, 0.4);
+  --graph-node-bg: #18181b;
+  --graph-node-border: rgba(255, 255, 255, 0.14);
+  --graph-node-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  --graph-edge-default: #71717a;
+  --graph-edge-muted: rgba(161, 161, 170, 0.22);
+  --graph-spouse-color: #f43f5e;
+  --graph-parent-color: #3b82f6;
+  --graph-mother-color: #ec4899;
+  --graph-sibling-color: #a855f7;
+  --graph-ancestor-color: #eab308;
+}
+
+/* Active project workspace prose typography */
+.codex-project-workspace {
+  font-family: var(--codex-project-font);
+}
+
+.codex-project-workspace input,
+.codex-project-workspace textarea,
+.codex-project-workspace select,
+.codex-project-workspace button,
+.codex-project-workspace h1,
+.codex-project-workspace h2,
+.codex-project-workspace h3,
+.codex-project-workspace h4,
+.codex-project-workspace h5,
+.codex-project-workspace h6,
+.codex-project-workspace p,
+.codex-project-workspace span,
+.codex-project-workspace label,
+.codex-project-workspace table,
+.codex-project-workspace th,
+.codex-project-workspace td,
+.codex-project-workspace figcaption {
+  font-family: inherit;
+}
+
+.codex-project-workspace .font-sans,
+.codex-project-workspace .font-serif {
+  font-family: var(--codex-project-font) !important;
+}
+
+.codex-project-workspace .font-mono,
+.codex-project-workspace code,
+.codex-project-workspace pre,
+.codex-project-workspace kbd {
+  font-family: var(--theme-font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.codex-theme-heading {
+  font-family: var(--theme-font-display) !important;
+}
+
+.codex-theme-ui {
+  font-family: var(--theme-font-ui);
+}
+
+/* Ensure NOMEN Lab shares active theme typography, control radii, and interactive styling */
+.nomen-scope {
+  font-family: var(--theme-font-ui);
+}
+
+.nomen-scope .font-mono,
+.nomen-scope code,
+.nomen-scope pre {
+  font-family: var(--theme-font-mono) !important;
+}
+
+.nomen-scope input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.nomen-scope select,
+.nomen-scope textarea {
+  border-radius: var(--theme-radius-sm);
+  border-color: var(--border-color);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.nomen-scope input:not([type='checkbox']):not([type='radio']):not([type='range']):focus,
+.nomen-scope select:focus,
+.nomen-scope textarea:focus {
+  border-color: var(--accent);
+}
+
+/* Expressive theme atmospheric depth inside NOMEN Lab (preto/branco remain clean & solid) */
+:is(.theme-steampunk, .theme-neon, .theme-cyberpunk, .theme-vitoriano, .theme-gothic, .theme-cosmico) .nomen-scope .codex-panel,
+:is(.theme-steampunk, .theme-neon, .theme-cyberpunk, .theme-vitoriano, .theme-gothic, .theme-cosmico) .nomen-scope .codex-card {
+  background-color: color-mix(in srgb, var(--bg-surface) 84%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+:is(.theme-vintage, .theme-encyclopedia, .theme-archive, .theme-dossier, .theme-fantasy) .nomen-scope .codex-panel,
+:is(.theme-vintage, .theme-encyclopedia, .theme-archive, .theme-dossier, .theme-fantasy) .nomen-scope .codex-card {
+  background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+:is(.theme-steampunk, .theme-neon, .theme-cyberpunk, .theme-vitoriano, .theme-gothic, .theme-cosmico) .nomen-scope .codex-header {
+  background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+:is(.theme-vintage, .theme-encyclopedia, .theme-archive, .theme-dossier, .theme-fantasy) .nomen-scope .codex-header {
+  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+/* Accessibility focus rings across all themes */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   LAYER B: THEME SYSTEM (COLORS, MATERIALS, BORDERS, TYPOGRAPHY, MOTIFS)
+   ========================================================================== */
+@layer base {
+  :root {
+    --bg-primary: #09090b;
+    --bg-secondary: #121215;
+    --bg-surface: #18181b;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --border-color: #27272a;
+    --border-strong: #52525b;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --accent-light: #082f49;
+    --accent-contrast: #04131d;
+    --theme-accent-secondary: #64748b;
+    --theme-canvas-pattern: none;
+    --theme-surface-sheen: none;
+    --theme-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --theme-modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ------------------------------------------------------------------------
+     1. PRETO ABSOLUTO — Minimalismo Escuro
+     ------------------------------------------------------------------------ */
+  .theme-preto,
+  .theme-dark {
+    --bg-primary: #050507;
+    --bg-secondary: #0d0d11;
+    --bg-surface: #131318;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #7e7e8a;
+    --border-color: #24242b;
+    --border-strong: #3f3f49;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --accent-light: #082f49;
+    --accent-contrast: #031521;
+    --theme-accent-secondary: #52525b;
+
+    --theme-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --theme-font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.375rem;
+    --theme-radius-md: 0.5rem;
+    --theme-radius-lg: 0.75rem;
+
+    --theme-canvas-pattern: none;
+    --theme-surface-sheen: none;
+    --theme-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --theme-modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+
+    --graph-canvas-bg: #08080b;
+    --graph-grid-dot: rgba(255, 255, 255, 0.06);
+    --graph-overlay-bg: rgba(16, 16, 20, 0.94);
+    --graph-overlay-border: rgba(255, 255, 255, 0.1);
+    --graph-card-bg: rgba(255, 255, 255, 0.04);
+    --graph-card-hover-bg: rgba(255, 255, 255, 0.08);
+    --graph-text: #f4f4f5;
+    --graph-text-muted: #a1a1aa;
+    --graph-input-bg: rgba(0, 0, 0, 0.45);
+    --graph-node-bg: #131318;
+    --graph-node-border: #27272a;
+    --graph-node-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    --graph-edge-default: #71717a;
+    --graph-edge-muted: rgba(255, 255, 255, 0.14);
+    --graph-spouse-color: #f43f5e;
+    --graph-parent-color: #38bdf8;
+    --graph-mother-color: #ec4899;
+    --graph-sibling-color: #a855f7;
+    --graph-ancestor-color: #eab308;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. BRANCO MINIMALISTA — Minimalismo Claro Editorial
+     ------------------------------------------------------------------------ */
+  .theme-branco,
+  .theme-light,
+  .theme-minimal {
+    --bg-primary: #f6f8fb;
+    --bg-secondary: #eef2f6;
+    --bg-surface: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: #dce3ec;
+    --border-strong: #1e293b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-light: #dbeafe;
+    --accent-contrast: #ffffff;
+    --theme-accent-secondary: #64748b;
+
+    --theme-font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --theme-font-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.375rem;
+    --theme-radius-md: 0.5rem;
+    --theme-radius-lg: 0.625rem;
+
+    --semantic-success-fg: #15803d;
+    --semantic-success-bg: rgba(22, 163, 74, 0.1);
+    --semantic-success-border: rgba(22, 163, 74, 0.28);
+    --semantic-warn-fg: #b45309;
+    --semantic-warn-bg: rgba(217, 119, 6, 0.1);
+    --semantic-warn-border: rgba(217, 119, 6, 0.3);
+    --semantic-danger-fg: #be123c;
+    --semantic-danger-bg: rgba(225, 29, 72, 0.08);
+    --semantic-danger-border: rgba(225, 29, 72, 0.28);
+    --semantic-info-fg: #1d4ed8;
+    --semantic-info-bg: rgba(37, 99, 235, 0.09);
+    --semantic-info-border: rgba(37, 99, 235, 0.28);
+
+    --theme-canvas-pattern: none;
+    --theme-surface-sheen: none;
+    --theme-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --theme-modal-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+
+    --graph-canvas-bg: #f1f5f9;
+    --graph-grid-dot: rgba(15, 23, 42, 0.12);
+    --graph-overlay-bg: rgba(255, 255, 255, 0.94);
+    --graph-overlay-border: #cbd5e1;
+    --graph-card-bg: #f8fafc;
+    --graph-card-hover-bg: #eef2f7;
+    --graph-text: #0f172a;
+    --graph-text-muted: #475569;
+    --graph-input-bg: #f8fafc;
+    --graph-node-bg: #ffffff;
+    --graph-node-border: #cbd5e1;
+    --graph-node-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+    --graph-edge-default: #64748b;
+    --graph-edge-muted: rgba(15, 23, 42, 0.16);
+    --graph-spouse-color: #e11d48;
+    --graph-parent-color: #2563eb;
+    --graph-mother-color: #db2777;
+    --graph-sibling-color: #7c3aed;
+    --graph-ancestor-color: #b45309;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. STEAMPUNK — Era Industrial Vitoriana, Bronze, Cobre & Engrenagens
+     ------------------------------------------------------------------------ */
+  .theme-steampunk {
+    --bg-primary: #14100c;
+    --bg-secondary: #1e1711;
+    --bg-surface: #271e16;
+    --text-primary: #faecd0;
+    --text-secondary: #d4bc9b;
+    --text-muted: #a88f70;
+    --border-color: #5b432c;
+    --border-strong: #c87b29;
+    --accent: #e0912d;
+    --accent-hover: #c57618;
+    --accent-light: #422409;
+    --accent-contrast: #160d04;
+    --theme-accent-secondary: #a16227;
+
+    --theme-font-display: 'Cinzel', 'Playfair Display', Georgia, serif;
+    --theme-font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.25rem;
+    --theme-radius-md: 0.375rem;
+    --theme-radius-lg: 0.5rem;
+
+    /* Aged technical drafting grid + brushed warm copper ambient glow + dark leather vignette */
+    --theme-canvas-pattern:
+      radial-gradient(ellipse at 18% 12%, rgba(224, 145, 45, 0.11), transparent 46%),
+      radial-gradient(ellipse at 85% 88%, rgba(161, 98, 39, 0.10), transparent 48%),
+      radial-gradient(circle at center, transparent 55%, rgba(6, 4, 2, 0.45) 100%),
+      linear-gradient(rgba(200, 123, 41, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200, 123, 41, 0.045) 1px, transparent 1px);
+    --theme-surface-sheen:
+      linear-gradient(155deg, rgba(248, 210, 132, 0.08) 0%, rgba(30, 21, 14, 0.08) 48%, rgba(12, 8, 5, 0.28) 100%);
+    --theme-card-shadow:
+      inset 0 1px 0 rgba(250, 212, 146, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+      0 6px 20px rgba(0, 0, 0, 0.48);
+    --theme-modal-shadow:
+      inset 0 1px 0 rgba(250, 212, 146, 0.24),
+      inset 0 0 0 1px rgba(200, 123, 41, 0.22),
+      0 24px 64px rgba(0, 0, 0, 0.78);
+
+    --graph-canvas-bg: #130e0a;
+    --graph-grid-dot: rgba(224, 145, 45, 0.18);
+    --graph-overlay-bg: rgba(34, 26, 19, 0.94);
+    --graph-overlay-border: #7a5836;
+    --graph-card-bg: rgba(224, 145, 45, 0.06);
+    --graph-card-hover-bg: rgba(224, 145, 45, 0.14);
+    --graph-text: #faecd0;
+    --graph-text-muted: #c9b08e;
+    --graph-input-bg: rgba(15, 11, 8, 0.65);
+    --graph-node-bg: #261d15;
+    --graph-node-border: #785432;
+    --graph-node-shadow: inset 0 1px 0 rgba(250, 212, 146, 0.18), 0 6px 16px rgba(0, 0, 0, 0.48);
+    --graph-edge-default: #b87738;
+    --graph-edge-muted: rgba(200, 123, 41, 0.22);
+    --graph-spouse-color: #d9534f;
+    --graph-parent-color: #e0912d;
+    --graph-mother-color: #d97706;
+    --graph-sibling-color: #b48a48;
+    --graph-ancestor-color: #f5b942;
+  }
+
+  /* ------------------------------------------------------------------------
+     4. NEON CYBERPUNK — Megacidade Futurista, Circuitos, Ciano & Magenta
+     ------------------------------------------------------------------------ */
+  .theme-neon,
+  .theme-cyberpunk {
+    --bg-primary: #05060e;
+    --bg-secondary: #0a0c1c;
+    --bg-surface: #0f1229;
+    --text-primary: #f1f5f9;
+    --text-secondary: #b2c2f5;
+    --text-muted: #7888c7;
+    --border-color: #212654;
+    --border-strong: #00e5ff;
+    --accent: #00e5ff;
+    --accent-hover: #00b8d4;
+    --accent-light: #0d3b4d;
+    --accent-contrast: #031118;
+    --theme-accent-secondary: #ec4899;
+
+    --theme-font-display: 'Chakra Petch', 'JetBrains Mono', sans-serif;
+    --theme-font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.1875rem;
+    --theme-radius-md: 0.25rem;
+    --theme-radius-lg: 0.375rem;
+
+    --theme-canvas-pattern:
+      radial-gradient(circle at 86% 10%, rgba(236, 72, 153, 0.10), transparent 40%),
+      radial-gradient(circle at 12% 86%, rgba(0, 229, 255, 0.10), transparent 42%),
+      repeating-linear-gradient(0deg, rgba(0, 229, 255, 0.016) 0px, rgba(0, 229, 255, 0.016) 1px, transparent 1px, transparent 4px),
+      linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
+    --theme-surface-sheen:
+      linear-gradient(160deg, rgba(0, 229, 255, 0.065) 0%, rgba(15, 18, 41, 0.1) 52%, rgba(236, 72, 153, 0.045) 100%);
+    --theme-card-shadow:
+      0 0 0 1px rgba(0, 229, 255, 0.11),
+      0 8px 22px rgba(0, 0, 0, 0.58);
+    --theme-modal-shadow:
+      0 0 30px rgba(0, 229, 255, 0.18),
+      0 0 0 1px rgba(236, 72, 153, 0.18),
+      0 24px 64px rgba(0, 0, 0, 0.84);
+
+    --graph-canvas-bg: #050712;
+    --graph-grid-dot: rgba(0, 229, 255, 0.2);
+    --graph-overlay-bg: rgba(11, 14, 34, 0.94);
+    --graph-overlay-border: rgba(0, 229, 255, 0.35);
+    --graph-card-bg: rgba(0, 229, 255, 0.05);
+    --graph-card-hover-bg: rgba(0, 229, 255, 0.12);
+    --graph-text: #f1f5f9;
+    --graph-text-muted: #9eb0e8;
+    --graph-input-bg: rgba(4, 6, 16, 0.72);
+    --graph-node-bg: #0e1128;
+    --graph-node-border: rgba(0, 229, 255, 0.34);
+    --graph-node-shadow: 0 0 14px rgba(0, 229, 255, 0.14), 0 8px 20px rgba(0, 0, 0, 0.6);
+    --graph-edge-default: #38bdf8;
+    --graph-edge-muted: rgba(0, 229, 255, 0.16);
+    --graph-spouse-color: #ec4899;
+    --graph-parent-color: #00e5ff;
+    --graph-mother-color: #f472b6;
+    --graph-sibling-color: #a855f7;
+    --graph-ancestor-color: #facc15;
+  }
+
+  /* ------------------------------------------------------------------------
+     5. VINTAGE PERGAMINHO — Arquivo Histórico Envelhecido, Sépia & Couro
+     ------------------------------------------------------------------------ */
+  .theme-vintage,
+  .theme-encyclopedia,
+  .theme-archive,
+  .theme-dossier,
+  .theme-fantasy {
+    --bg-primary: #ded1b8;
+    --bg-secondary: #d1c1a3;
+    --bg-surface: #eadfc9;
+    --text-primary: #21160e;
+    --text-secondary: #4a3727;
+    --text-muted: #66513d;
+    --border-color: #b49e7b;
+    --border-strong: #694a2b;
+    --accent: #7c3518;
+    --accent-hover: #5e2610;
+    --accent-light: #dcc6a8;
+    --accent-contrast: #f4ebdc;
+    --theme-accent-secondary: #5e4b35;
+
+    --theme-font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+    --theme-font-ui: 'Cormorant Garamond', Georgia, serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.25rem;
+    --theme-radius-md: 0.375rem;
+    --theme-radius-lg: 0.4375rem;
+
+    --semantic-success-fg: #1d5c33;
+    --semantic-success-bg: rgba(29, 92, 51, 0.12);
+    --semantic-success-border: rgba(29, 92, 51, 0.32);
+    --semantic-warn-fg: #7b3e0d;
+    --semantic-warn-bg: rgba(124, 53, 24, 0.12);
+    --semantic-warn-border: rgba(124, 53, 24, 0.34);
+    --semantic-danger-fg: #871c26;
+    --semantic-danger-bg: rgba(135, 28, 38, 0.11);
+    --semantic-danger-border: rgba(135, 28, 38, 0.32);
+    --semantic-info-fg: #1f486d;
+    --semantic-info-bg: rgba(31, 72, 109, 0.11);
+    --semantic-info-border: rgba(31, 72, 109, 0.32);
+
+    /* Weathered archival paper: foxing age spots, darkened edge vignette, fold crease & manuscript ruling */
+    --theme-canvas-pattern:
+      radial-gradient(ellipse at center, transparent 52%, rgba(72, 46, 20, 0.18) 100%),
+      radial-gradient(circle at 14% 22%, rgba(102, 68, 34, 0.09), transparent 26%),
+      radial-gradient(circle at 82% 74%, rgba(92, 60, 28, 0.10), transparent 30%),
+      linear-gradient(135deg, transparent 49.6%, rgba(84, 56, 28, 0.045) 50%, transparent 50.4%),
+      repeating-linear-gradient(0deg, rgba(105, 74, 43, 0.035) 0px, rgba(105, 74, 43, 0.035) 1px, transparent 1px, transparent 28px);
+    --theme-surface-sheen:
+      radial-gradient(ellipse at 88% 12%, rgba(120, 82, 42, 0.07), transparent 44%),
+      linear-gradient(180deg, rgba(246, 238, 220, 0.55) 0%, rgba(224, 209, 180, 0.35) 100%);
+    --theme-card-shadow:
+      inset 0 0 18px rgba(84, 54, 24, 0.06),
+      inset 0 0 0 1px rgba(105, 74, 43, 0.18),
+      0 2px 8px rgba(56, 36, 16, 0.12);
+    --theme-modal-shadow:
+      inset 0 0 24px rgba(84, 54, 24, 0.08),
+      inset 0 0 0 1px rgba(105, 74, 43, 0.28),
+      0 20px 52px rgba(38, 23, 9, 0.32);
+
+    --graph-canvas-bg: #ddd1b6;
+    --graph-grid-dot: rgba(74, 50, 26, 0.22);
+    --graph-overlay-bg: rgba(236, 226, 204, 0.96);
+    --graph-overlay-border: #9f845e;
+    --graph-card-bg: rgba(105, 74, 43, 0.08);
+    --graph-card-hover-bg: rgba(105, 74, 43, 0.16);
+    --graph-text: #21160e;
+    --graph-text-muted: #56412f;
+    --graph-input-bg: #e7dbc3;
+    --graph-node-bg: #eee3cc;
+    --graph-node-border: #9e825c;
+    --graph-node-shadow: inset 0 0 12px rgba(84, 54, 24, 0.08), 0 4px 12px rgba(48, 30, 12, 0.14);
+    --graph-edge-default: #5e442c;
+    --graph-edge-muted: rgba(84, 54, 24, 0.2);
+    --graph-spouse-color: #8b1e2b;
+    --graph-parent-color: #2c4a6b;
+    --graph-mother-color: #9a3412;
+    --graph-sibling-color: #5b4636;
+    --graph-ancestor-color: #854d0e;
+  }
+
+  /* ------------------------------------------------------------------------
+     6. VITORIANO GÓTICO — Veludo Borgonha, Vitrais, Arabescos & Ouro Imperial
+     ------------------------------------------------------------------------ */
+  .theme-vitoriano,
+  .theme-gothic {
+    --bg-primary: #0d0508;
+    --bg-secondary: #17080e;
+    --bg-surface: #210c14;
+    --text-primary: #f8ede9;
+    --text-secondary: #d4b7b0;
+    --text-muted: #9e7e77;
+    --border-color: #4a1e2a;
+    --border-strong: #b68c32;
+    --accent: #d4af37;
+    --accent-hover: #bd9724;
+    --accent-light: #3d1220;
+    --accent-contrast: #16060b;
+    --theme-accent-secondary: #9f1239;
+
+    --theme-font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    --theme-font-ui: 'Cormorant Garamond', 'Plus Jakarta Sans', Georgia, serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.25rem;
+    --theme-radius-md: 0.375rem;
+    --theme-radius-lg: 0.5rem;
+
+    /* Cathedral stained-glass diamond quarry lattice + candlelit burgundy aura */
+    --theme-canvas-pattern:
+      radial-gradient(circle at 50% 0%, rgba(159, 18, 57, 0.18), transparent 54%),
+      radial-gradient(circle at 12% 88%, rgba(212, 175, 55, 0.07), transparent 44%),
+      repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 28px),
+      repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.03) 0px, rgba(212, 175, 55, 0.03) 1px, transparent 1px, transparent 28px);
+    --theme-surface-sheen:
+      linear-gradient(170deg, rgba(212, 175, 55, 0.07) 0%, rgba(159, 18, 57, 0.04) 45%, rgba(10, 3, 6, 0.32) 100%);
+    --theme-card-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.18),
+      0 8px 24px rgba(0, 0, 0, 0.5);
+    --theme-modal-shadow:
+      inset 0 0 0 1px rgba(212, 175, 55, 0.32),
+      0 24px 64px rgba(0, 0, 0, 0.82);
+
+    --graph-canvas-bg: #10070c;
+    --graph-grid-dot: rgba(212, 175, 55, 0.16);
+    --graph-overlay-bg: rgba(29, 10, 17, 0.95);
+    --graph-overlay-border: rgba(212, 175, 55, 0.34);
+    --graph-card-bg: rgba(212, 175, 55, 0.05);
+    --graph-card-hover-bg: rgba(212, 175, 55, 0.12);
+    --graph-text: #f8ede9;
+    --graph-text-muted: #c9a79f;
+    --graph-input-bg: rgba(12, 4, 7, 0.68);
+    --graph-node-bg: #200c14;
+    --graph-node-border: rgba(212, 175, 55, 0.36);
+    --graph-node-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.14), 0 8px 20px rgba(0, 0, 0, 0.55);
+    --graph-edge-default: #b89535;
+    --graph-edge-muted: rgba(212, 175, 55, 0.18);
+    --graph-spouse-color: #e11d48;
+    --graph-parent-color: #d4af37;
+    --graph-mother-color: #fb7185;
+    --graph-sibling-color: #c084fc;
+    --graph-ancestor-color: #facc15;
+  }
+
+  /* ------------------------------------------------------------------------
+     7. CÓSMICO ARCANO — Cristais, Círculos Mágicos, Constelações & Cosmos
+     ------------------------------------------------------------------------ */
+  .theme-cosmico {
+    --bg-primary: #060714;
+    --bg-secondary: #0c0e24;
+    --bg-surface: #141636;
+    --text-primary: #f1ecff;
+    --text-secondary: #b9a6f5;
+    --text-muted: #8a75cc;
+    --border-color: #292b60;
+    --border-strong: #8b5cf6;
+    --accent: #a855f7;
+    --accent-hover: #9333ea;
+    --accent-light: #351162;
+    --accent-contrast: #ffffff;
+    --theme-accent-secondary: #67e8f9;
+
+    --theme-font-display: 'Cinzel', 'Plus Jakarta Sans', Georgia, serif;
+    --theme-font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --theme-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --theme-radius-sm: 0.4375rem;
+    --theme-radius-md: 0.625rem;
+    --theme-radius-lg: 0.875rem;
+
+    /* Nebula clouds + dual-depth starfield */
+    --theme-canvas-pattern:
+      radial-gradient(circle at 82% 16%, rgba(168, 85, 247, 0.15), transparent 44%),
+      radial-gradient(circle at 16% 80%, rgba(103, 232, 249, 0.09), transparent 42%),
+      radial-gradient(rgba(233, 213, 255, 0.22) 1px, transparent 1px),
+      radial-gradient(rgba(103, 232, 249, 0.18) 1px, transparent 1px);
+    --theme-surface-sheen:
+      linear-gradient(155deg, rgba(168, 85, 247, 0.10) 0%, rgba(20, 22, 54, 0.05) 55%, rgba(103, 232, 249, 0.05) 100%);
+    --theme-card-shadow:
+      inset 0 1px 0 rgba(192, 132, 252, 0.22),
+      0 8px 24px rgba(4, 5, 20, 0.6);
+    --theme-modal-shadow:
+      0 0 36px rgba(168, 85, 247, 0.22),
+      inset 0 1px 0 rgba(103, 232, 249, 0.2),
+      0 24px 64px rgba(4, 5, 20, 0.85);
+
+    --graph-canvas-bg: #06081a;
+    --graph-grid-dot: rgba(168, 85, 247, 0.22);
+    --graph-overlay-bg: rgba(17, 19, 48, 0.94);
+    --graph-overlay-border: rgba(168, 85, 247, 0.36);
+    --graph-card-bg: rgba(168, 85, 247, 0.07);
+    --graph-card-hover-bg: rgba(168, 85, 247, 0.15);
+    --graph-text: #f1ecff;
+    --graph-text-muted: #b19df0;
+    --graph-input-bg: rgba(6, 7, 22, 0.7);
+    --graph-node-bg: #131535;
+    --graph-node-border: rgba(168, 85, 247, 0.38);
+    --graph-node-shadow: 0 0 18px rgba(168, 85, 247, 0.16), 0 8px 22px rgba(4, 5, 20, 0.65);
+    --graph-edge-default: #8b5cf6;
+    --graph-edge-muted: rgba(168, 85, 247, 0.18);
+    --graph-spouse-color: #f472b6;
+    --graph-parent-color: #67e8f9;
+    --graph-mother-color: #c084fc;
+    --graph-sibling-color: #818cf8;
+    --graph-ancestor-color: #fcd34d;
+  }
+}
+
+/* Canvas background textures sized properly */
+.theme-steampunk .codex-stage-bg {
+  background-image: var(--theme-canvas-pattern);
+  background-size: auto, auto, auto, 32px 32px, 32px 32px;
+}
+
+.theme-neon .codex-stage-bg {
+  background-image: var(--theme-canvas-pattern);
+  background-size: auto, auto, auto, 32px 32px, 32px 32px;
+}
+
+.theme-vintage .codex-stage-bg,
+.theme-encyclopedia .codex-stage-bg,
+.theme-archive .codex-stage-bg,
+.theme-dossier .codex-stage-bg,
+.theme-fantasy .codex-stage-bg,
+.theme-vitoriano .codex-stage-bg,
+.theme-gothic .codex-stage-bg {
+  background-image: var(--theme-canvas-pattern);
+}
+
+.theme-cosmico .codex-stage-bg {
+  background-image: var(--theme-canvas-pattern);
+  background-size: auto, auto, 54px 54px, 88px 88px;
+  background-position: 0 0, 0 0, 0 0, 27px 41px;
+}
+
+/* ==========================================================================
+   SHARED COMPONENT SKIN HOOKS (DO NOT ALTER FUNCTIONAL GEOMETRY)
+   ========================================================================== */
+
+/* 1. Header */
+.codex-header {
+  background-color: var(--bg-surface);
+  background-image: var(--theme-surface-sheen);
+  border-color: var(--border-color);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.theme-steampunk .codex-header {
+  border-bottom-width: 2px;
+  border-bottom-color: #7c542b;
+  box-shadow:
+    inset 0 1px 0 rgba(250, 212, 146, 0.20),
+    inset 0 -2px 0 rgba(20, 13, 8, 0.65),
+    0 5px 16px rgba(0, 0, 0, 0.45);
+}
+
+.theme-neon .codex-header {
+  border-bottom-color: rgba(0, 229, 255, 0.35);
+  box-shadow: 0 1px 22px rgba(0, 229, 255, 0.16);
+}
+
+.theme-vintage .codex-header,
+.theme-encyclopedia .codex-header,
+.theme-archive .codex-header,
+.theme-dossier .codex-header,
+.theme-fantasy .codex-header {
+  border-bottom-color: #9e8460;
+  box-shadow:
+    inset 0 -2px 0 rgba(105, 74, 43, 0.14),
+    0 3px 10px rgba(56, 36, 16, 0.12);
+}
+
+.theme-vitoriano .codex-header,
+.theme-gothic .codex-header {
+  border-bottom-color: rgba(212, 175, 55, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(212, 175, 55, 0.14),
+    inset 0 -1px 0 rgba(212, 175, 55, 0.28),
+    0 5px 18px rgba(0, 0, 0, 0.5);
+}
+
+.theme-cosmico .codex-header {
+  border-bottom-color: rgba(168, 85, 247, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.12),
+    0 3px 20px rgba(168, 85, 247, 0.16);
+}
+
+/* 2. Sidebar */
+.codex-sidebar:not(.fixed):not(.absolute):not(.sticky) {
+  position: relative;
+}
+
+.codex-sidebar {
+  background-color: var(--bg-surface);
+  background-image: var(--theme-surface-sheen);
+  border-color: var(--border-color);
+}
+
+.theme-steampunk .codex-sidebar {
+  border-right-width: 2px;
+  border-right-color: #6b4827;
+  box-shadow: inset -2px 0 8px rgba(0, 0, 0, 0.4), inset 1px 0 0 rgba(250, 212, 146, 0.08);
+}
+
+.theme-steampunk .codex-sidebar::after {
+  content: '';
+  position: absolute;
+  inset: 8px 5px;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(224, 145, 45, 0.55) 1.5px, transparent 2.4px),
+    radial-gradient(circle, rgba(224, 145, 45, 0.55) 1.5px, transparent 2.4px);
+  background-position: top right, bottom right;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
+.theme-neon .codex-sidebar {
+  border-right-color: rgba(0, 229, 255, 0.28);
+  box-shadow: 1px 0 16px rgba(0, 229, 255, 0.09);
+}
+
+.theme-vintage .codex-sidebar,
+.theme-encyclopedia .codex-sidebar,
+.theme-archive .codex-sidebar,
+.theme-dossier .codex-sidebar,
+.theme-fantasy .codex-sidebar {
+  background-color: #ded0b5;
+  border-right-color: #9e8460;
+  box-shadow: inset -6px 0 14px rgba(84, 54, 24, 0.08);
+}
+
+.theme-vitoriano .codex-sidebar,
+.theme-gothic .codex-sidebar {
+  border-right-color: rgba(212, 175, 55, 0.25);
+  box-shadow: inset -1px 0 0 rgba(212, 175, 55, 0.18), 2px 0 14px rgba(0, 0, 0, 0.35);
+}
+
+.theme-cosmico .codex-sidebar {
+  border-right-color: rgba(168, 85, 247, 0.3);
+  box-shadow: inset -1px 0 0 rgba(103, 232, 249, 0.08);
+}
+
+.codex-sidebar-group-title {
+  font-family: var(--theme-font-mono);
+  letter-spacing: 0.08em;
+}
+
+.theme-steampunk .codex-sidebar-group-title,
+.theme-vintage .codex-sidebar-group-title,
+.theme-encyclopedia .codex-sidebar-group-title,
+.theme-archive .codex-sidebar-group-title,
+.theme-dossier .codex-sidebar-group-title,
+.theme-fantasy .codex-sidebar-group-title,
+.theme-vitoriano .codex-sidebar-group-title,
+.theme-gothic .codex-sidebar-group-title,
+.theme-cosmico .codex-sidebar-group-title {
+  font-family: var(--theme-font-display);
+  letter-spacing: 0.11em;
+}
+
+.codex-sidebar-item-active {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  border-left: 2px solid var(--accent);
+}
+
+.theme-steampunk .codex-sidebar-item-active {
+  background-image: linear-gradient(90deg, rgba(224, 145, 45, 0.16), transparent);
+  box-shadow: inset 2px 0 8px -3px rgba(224, 145, 45, 0.55);
+}
+
+.theme-neon .codex-sidebar-item-active {
+  background-image: linear-gradient(90deg, rgba(0, 229, 255, 0.14), transparent);
+  box-shadow: inset 3px 0 12px -4px rgba(0, 229, 255, 0.65);
+}
+
+.theme-vintage .codex-sidebar-item-active,
+.theme-encyclopedia .codex-sidebar-item-active,
+.theme-archive .codex-sidebar-item-active,
+.theme-dossier .codex-sidebar-item-active,
+.theme-fantasy .codex-sidebar-item-active {
+  background-image: linear-gradient(90deg, rgba(124, 53, 24, 0.12), transparent);
+}
+
+.theme-vitoriano .codex-sidebar-item-active,
+.theme-gothic .codex-sidebar-item-active {
+  border-left-color: var(--accent);
+  background-image: linear-gradient(90deg, rgba(212, 175, 55, 0.15), rgba(159, 18, 57, 0.08), transparent);
+}
+
+.theme-cosmico .codex-sidebar-item-active {
+  background-image: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(103, 232, 249, 0.06), transparent);
+}
+
+/* 3. Panels, Cards & Entity Sheets */
+.codex-panel:not(.absolute):not(.fixed):not(.sticky),
+.codex-card:not(.absolute):not(.fixed):not(.sticky),
+.codex-sheet:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+
+.codex-panel,
+.codex-card,
+.codex-sheet {
+  background-color: var(--bg-surface);
+  background-image: var(--theme-surface-sheen);
+  border-color: var(--border-color);
+  border-radius: var(--theme-radius-lg);
+  box-shadow: var(--theme-card-shadow);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.codex-card:hover {
+  border-color: var(--border-strong);
+}
+
+.codex-universe-hub-card {
+  border-style: dashed;
+  border-width: 1.5px;
+  border-color: var(--border-strong);
+  overflow: hidden;
+}
+
+.codex-universe-hub-create:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.codex-universe-hub-import {
+  background-color: color-mix(in srgb, var(--bg-secondary) 55%, var(--bg-surface));
+  border-top: 1px solid var(--border-color);
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.codex-universe-hub-import:hover {
+  background-color: color-mix(in srgb, var(--accent) 5%, var(--bg-secondary));
+}
+
+.codex-dropzone-active {
+  border-color: var(--accent) !important;
+  border-style: dashed !important;
+  background-color: color-mix(in srgb, var(--accent) 9%, var(--bg-surface)) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent), var(--theme-card-shadow);
+}
+
+/* STEAMPUNK: Riveted Brass Corner Plates & Screw Heads on Panels, Sheets & Modals */
+.theme-steampunk .codex-panel,
+.theme-steampunk .codex-sheet,
+.theme-steampunk .codex-modal {
+  border-width: 1px;
+  border-color: #6b4c2d;
+}
+
+.theme-steampunk .codex-panel:not(.overflow-x-auto)::before,
+.theme-steampunk .codex-sheet::before,
+.theme-steampunk .codex-modal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 14V1h13' fill='none' stroke='%23e0912d' stroke-opacity='0.65' stroke-width='1.5'/%3E%3Ccircle cx='6' cy='6' r='2.6' fill='%232e1d0d' stroke='%23e0912d' stroke-opacity='0.75' stroke-width='1'/%3E%3Cpath d='M4.7 4.7l2.6 2.6' stroke='%23f8d284' stroke-opacity='0.7' stroke-width='0.9'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M8 1h13v13' fill='none' stroke='%23e0912d' stroke-opacity='0.65' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='6' r='2.6' fill='%232e1d0d' stroke='%23e0912d' stroke-opacity='0.75' stroke-width='1'/%3E%3Cpath d='M14.7 7.3l2.6-2.6' stroke='%23f8d284' stroke-opacity='0.7' stroke-width='0.9'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M1 8v13h13' fill='none' stroke='%23e0912d' stroke-opacity='0.65' stroke-width='1.5'/%3E%3Ccircle cx='6' cy='16' r='2.6' fill='%232e1d0d' stroke='%23e0912d' stroke-opacity='0.75' stroke-width='1'/%3E%3Cpath d='M4.7 17.3l2.6-2.6' stroke='%23f8d284' stroke-opacity='0.7' stroke-width='0.9'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cpath d='M21 8v13H8' fill='none' stroke='%23e0912d' stroke-opacity='0.65' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%232e1d0d' stroke='%23e0912d' stroke-opacity='0.75' stroke-width='1'/%3E%3Cpath d='M14.7 14.7l2.6 2.6' stroke='%23f8d284' stroke-opacity='0.7' stroke-width='0.9'/%3E%3C/svg%3E");
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 20px 20px;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
+.theme-steampunk .codex-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(250, 212, 146, 0.25),
+    0 0 14px rgba(224, 145, 45, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.52);
+}
+
+/* NEON CYBERPUNK: Chamfered HUD Corner Brackets & PCB Node Traces */
+.theme-neon .codex-panel:not(.overflow-x-auto)::before,
+.theme-neon .codex-sheet::before,
+.theme-neon .codex-modal::before,
+.theme-cyberpunk .codex-panel:not(.overflow-x-auto)::before,
+.theme-cyberpunk .codex-sheet::before,
+.theme-cyberpunk .codex-modal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M1 18V5l4-4h13' fill='none' stroke='%2300e5ff' stroke-width='1.8'/%3E%3Ccircle cx='20' cy='2' r='1.5' fill='%2300e5ff'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M8 1h13l4 4v13' fill='none' stroke='%23ec4899' stroke-width='1.8'/%3E%3Ccircle cx='6' cy='2' r='1.5' fill='%23ec4899'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M1 8v13l4 4h13' fill='none' stroke='%2300e5ff' stroke-width='1.6'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M25 8v13l-4 4H8' fill='none' stroke='%23ec4899' stroke-width='1.8'/%3E%3Ccircle cx='6' cy='24' r='1.5' fill='%23ec4899'/%3E%3C/svg%3E");
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 22px 22px;
+  background-repeat: no-repeat;
+  opacity: 0.9;
+  z-index: 1;
+}
+
+.theme-neon .codex-card:hover,
+.theme-cyberpunk .codex-card:hover {
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.18), inset 0 0 0 1px rgba(0, 229, 255, 0.32);
+}
+
+/* VINTAGE PERGAMINHO: Double Manuscript Ink Frame & Historical Corner Brackets */
+.theme-vintage .codex-sheet::before,
+.theme-vintage .codex-panel:not(.overflow-x-auto)::before,
+.theme-vintage .codex-modal::before,
+.theme-encyclopedia .codex-sheet::before,
+.theme-encyclopedia .codex-panel:not(.overflow-x-auto)::before,
+.theme-encyclopedia .codex-modal::before,
+.theme-archive .codex-sheet::before,
+.theme-archive .codex-panel:not(.overflow-x-auto)::before,
+.theme-archive .codex-modal::before,
+.theme-dossier .codex-sheet::before,
+.theme-dossier .codex-panel:not(.overflow-x-auto)::before,
+.theme-dossier .codex-modal::before,
+.theme-fantasy .codex-sheet::before,
+.theme-fantasy .codex-panel:not(.overflow-x-auto)::before,
+.theme-fantasy .codex-modal::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  border: 1px solid rgba(105, 74, 43, 0.28);
+  border-radius: calc(var(--theme-radius-lg) - 3px);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M1 13V1h12M4 10V4h6' fill='none' stroke='%23694a2b' stroke-opacity='0.65' stroke-width='1.1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M7 1h12v12M10 4h6v6' fill='none' stroke='%23694a2b' stroke-opacity='0.65' stroke-width='1.1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M1 7v12h12M4 10v6h6' fill='none' stroke='%23694a2b' stroke-opacity='0.65' stroke-width='1.1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath d='M19 7v12H7M16 10v6h-6' fill='none' stroke='%23694a2b' stroke-opacity='0.65' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 16px 16px;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
+.theme-vintage .codex-sheet,
+.theme-encyclopedia .codex-sheet,
+.theme-archive .codex-sheet,
+.theme-dossier .codex-sheet,
+.theme-fantasy .codex-sheet {
+  box-shadow:
+    inset 0 0 32px rgba(72, 46, 20, 0.11),
+    inset 0 0 0 1px rgba(105, 74, 43, 0.22),
+    0 4px 16px rgba(48, 30, 12, 0.16);
+}
+
+/* VITORIANO GÓTICO: Gilded Wrought-Iron Arabesques & Pointed Arch Finials */
+.theme-vitoriano .codex-sheet::before,
+.theme-vitoriano .codex-panel:not(.overflow-x-auto)::before,
+.theme-vitoriano .codex-modal::before,
+.theme-gothic .codex-sheet::before,
+.theme-gothic .codex-panel:not(.overflow-x-auto)::before,
+.theme-gothic .codex-modal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: calc(var(--theme-radius-lg) - 2px);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M1 19V3l2-2h16M2 12c6 0 10-4 10-10M5 7c3 0 5-2 5-5' fill='none' stroke='%23d4af37' stroke-opacity='0.72' stroke-width='1.2'/%3E%3Ccircle cx='4' cy='4' r='1.3' fill='%23d4af37' fill-opacity='0.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M9 1h16l2 2v16M16 2c0 6 4 10 10 10M18 2c0 3 2 5 5 5' fill='none' stroke='%23d4af37' stroke-opacity='0.72' stroke-width='1.2'/%3E%3Ccircle cx='24' cy='4' r='1.3' fill='%23d4af37' fill-opacity='0.8'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M1 9v16l2 2h16M2 16c6 0 10 4 10 10' fill='none' stroke='%23d4af37' stroke-opacity='0.65' stroke-width='1.2'/%3E%3Ccircle cx='4' cy='24' r='1.3' fill='%23d4af37' fill-opacity='0.75'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M27 9v16l-2 2H9M26 16c-6 0-10 4-10 10' fill='none' stroke='%23d4af37' stroke-opacity='0.65' stroke-width='1.2'/%3E%3Ccircle cx='24' cy='24' r='1.3' fill='%23d4af37' fill-opacity='0.75'/%3E%3C/svg%3E");
+  background-position: top left, top right, bottom left, bottom right;
+  background-size: 24px 24px;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
+.theme-vitoriano .codex-sheet::after,
+.theme-gothic .codex-sheet::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 64px;
+  height: 14px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='14' viewBox='0 0 64 14'%3E%3Cpath d='M4 2c14 0 22 4 28 10C38 6 46 2 60 2' fill='none' stroke='%23d4af37' stroke-opacity='0.65' stroke-width='1.2'/%3E%3Cpolygon points='32,2 35,6 32,10 29,6' fill='%239f1239' stroke='%23d4af37' stroke-width='0.9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: top center;
+  z-index: 1;
+}
+
+.theme-vitoriano .codex-card:hover,
+.theme-gothic .codex-card:hover {
+  box-shadow:
+    inset 0 0 0 1px rgba(212, 175, 55, 0.34),
+    0 6px 24px rgba(159, 18, 57, 0.16),
+    0 8px 22px rgba(0, 0, 0, 0.55);
+}
+
+/* CÓSMICO ARCANO: Crystalline Prism Sheen & Astral Crescent/Star Corners */
+.theme-cosmico .codex-sheet::before,
+.theme-cosmico .codex-panel:not(.overflow-x-auto)::before,
+.theme-cosmico .codex-modal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 16A13 13 0 0 1 16 3' fill='none' stroke='%2367e8f9' stroke-opacity='0.45' stroke-width='1.1' stroke-dasharray='3 3'/%3E%3Cpath d='M7 5l1 2.5L10.5 8.5 8 9.5 7 12 6 9.5 3.5 8.5 6 7.5z' fill='%2367e8f9' fill-opacity='0.65'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M10 3A13 13 0 0 1 23 16' fill='none' stroke='%23c084fc' stroke-opacity='0.45' stroke-width='1.1' stroke-dasharray='3 3'/%3E%3Ccircle cx='19' cy='7' r='2' fill='%23c084fc' fill-opacity='0.6'/%3E%3C/svg%3E"),
+    radial-gradient(circle at top right, rgba(103, 232, 249, 0.14), transparent 36%),
+    radial-gradient(circle at bottom left, rgba(168, 85, 247, 0.14), transparent 38%);
+  background-position: top left, top right, 0 0, 0 0;
+  background-size: 24px 24px, 24px 24px, 100% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  z-index: 1;
+}
+
+.theme-cosmico .codex-card:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(103, 232, 249, 0.25),
+    0 0 22px rgba(168, 85, 247, 0.20),
+    0 8px 24px rgba(4, 5, 20, 0.65);
+}
+
+/* 4. Modals */
+.codex-modal {
+  background-color: var(--bg-surface);
+  background-image: var(--theme-surface-sheen);
+  border-color: var(--border-color);
+  border-radius: var(--theme-radius-lg);
+  box-shadow: var(--theme-modal-shadow);
+}
+
+.codex-modal:not(.absolute):not(.fixed):not(.sticky) {
+  position: relative;
+}
+
+/* 5. Theme-Consistent Primary Action Buttons & Headings */
+.codex-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: var(--theme-radius-md);
+  font-weight: 600;
+  transition: opacity 150ms ease, filter 150ms ease, box-shadow 150ms ease;
+}
+
+.codex-btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+.theme-neon .codex-btn-primary,
+.theme-cyberpunk .codex-btn-primary {
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.32);
+}
+
+.theme-steampunk .codex-btn-primary {
+  background-image: linear-gradient(180deg, rgba(255, 235, 185, 0.22), rgba(0, 0, 0, 0.18));
+  box-shadow: inset 0 1px 0 rgba(255, 238, 196, 0.4), 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+.theme-vitoriano .codex-btn-primary,
+.theme-gothic .codex-btn-primary {
+  background-image: linear-gradient(180deg, rgba(255, 244, 200, 0.18), rgba(0, 0, 0, 0.2));
+  box-shadow: inset 0 1px 0 rgba(255, 236, 179, 0.35), 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.theme-cosmico .codex-btn-primary {
+  background-image: linear-gradient(135deg, #a855f7, #7c3aed);
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.theme-steampunk .codex-theme-heading {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+}
+
+.theme-vitoriano .codex-theme-heading,
+.theme-gothic .codex-theme-heading {
+  letter-spacing: 0.025em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.theme-neon .codex-theme-heading,
+.theme-cyberpunk .codex-theme-heading {
+  letter-spacing: 0.025em;
+}
+
+.theme-cosmico .codex-theme-heading {
+  text-shadow: 0 0 14px rgba(168, 85, 247, 0.24);
+}
+
+/* Automatic high-contrast safeguard for existing components using bg-[var(--accent)] + text-white */
+.theme-preto .bg-\[var\(--accent\)\].text-white,
+.theme-dark .bg-\[var\(--accent\)\].text-white,
+.theme-steampunk .bg-\[var\(--accent\)\].text-white,
+.theme-neon .bg-\[var\(--accent\)\].text-white,
+.theme-cyberpunk .bg-\[var\(--accent\)\].text-white,
+.theme-vitoriano .bg-\[var\(--accent\)\].text-white,
+.theme-gothic .bg-\[var\(--accent\)\].text-white {
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+/* 6. Ornamental Dividers */
+.codex-divider-line {
+  height: 1px;
+  background: var(--border-color);
+}
+
+.theme-steampunk .codex-divider-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(200, 123, 41, 0.72), rgba(248, 210, 132, 0.8), rgba(200, 123, 41, 0.72), transparent);
+}
+
+.theme-neon .codex-divider-line,
+.theme-cyberpunk .codex-divider-line {
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.65), rgba(236, 72, 153, 0.55), transparent);
+}
+
+.theme-vintage .codex-divider-line,
+.theme-encyclopedia .codex-divider-line,
+.theme-archive .codex-divider-line,
+.theme-dossier .codex-divider-line,
+.theme-fantasy .codex-divider-line {
+  height: 3px;
+  border-top: 1px solid rgba(105, 74, 43, 0.45);
+  border-bottom: 1px solid rgba(105, 74, 43, 0.24);
+  background: transparent;
+}
+
+.theme-vitoriano .codex-divider-line,
+.theme-gothic .codex-divider-line {
+  background: linear-gradient(90deg, transparent, rgba(159, 18, 57, 0.65), rgba(212, 175, 55, 0.72), rgba(159, 18, 57, 0.65), transparent);
+}
+
+.theme-cosmico .codex-divider-line {
+  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.6), rgba(103, 232, 249, 0.55), transparent);
+}
+
+/* 6B. Graph & Genealogical Stage Surfaces (Minimalist preto/branco stay strictly ornament-free) */
+.codex-graph-stage {
+  background-color: var(--graph-canvas-bg);
+  border-color: var(--border-color);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.theme-preto .codex-graph-stage,
+.theme-dark .codex-graph-stage,
+.theme-branco .codex-graph-stage,
+.theme-light .codex-graph-stage,
+.theme-minimal .codex-graph-stage {
+  background-image: none;
+  box-shadow: none;
+}
+
+.theme-steampunk .codex-graph-stage {
+  border-color: #7c542b;
+  background-image:
+    radial-gradient(ellipse at 20% 18%, rgba(224, 145, 45, 0.10), transparent 52%),
+    radial-gradient(ellipse at 82% 84%, rgba(161, 98, 39, 0.11), transparent 50%),
+    linear-gradient(rgba(200, 123, 41, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(200, 123, 41, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(250, 212, 146, 0.12);
+}
+
+.theme-vitoriano .codex-graph-stage,
+.theme-gothic .codex-graph-stage {
+  border-color: rgba(212, 175, 55, 0.34);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(159, 18, 57, 0.16), transparent 56%),
+    radial-gradient(circle at 86% 86%, rgba(212, 175, 55, 0.07), transparent 44%),
+    repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 36px),
+    repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.025) 0px, rgba(212, 175, 55, 0.025) 1px, transparent 1px, transparent 36px);
+  box-shadow: inset 0 0 48px rgba(0, 0, 0, 0.62);
+}
+
+.theme-neon .codex-graph-stage,
+.theme-cyberpunk .codex-graph-stage {
+  border-color: rgba(0, 229, 255, 0.34);
+  background-image:
+    radial-gradient(circle at 14% 16%, rgba(0, 229, 255, 0.09), transparent 42%),
+    radial-gradient(circle at 86% 84%, rgba(236, 72, 153, 0.09), transparent 42%),
+    linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  box-shadow: inset 0 0 36px rgba(0, 229, 255, 0.07);
+}
+
+.theme-cosmico .codex-graph-stage {
+  border-color: rgba(168, 85, 247, 0.36);
+  background-image:
+    radial-gradient(circle at 80% 18%, rgba(168, 85, 247, 0.16), transparent 46%),
+    radial-gradient(circle at 18% 82%, rgba(103, 232, 249, 0.10), transparent 44%),
+    radial-gradient(rgba(233, 213, 255, 0.24) 1px, transparent 1px),
+    radial-gradient(rgba(103, 232, 249, 0.18) 1px, transparent 1px);
+  background-size: auto, auto, 64px 64px, 108px 108px;
+  background-position: 0 0, 0 0, 12px 18px, 44px 56px;
+  box-shadow: inset 0 0 44px rgba(10, 8, 32, 0.72);
+}
+
+.theme-vintage .codex-graph-stage,
+.theme-encyclopedia .codex-graph-stage,
+.theme-archive .codex-graph-stage,
+.theme-dossier .codex-graph-stage,
+.theme-fantasy .codex-graph-stage {
+  border-color: #9e8460;
+  background-image:
+    radial-gradient(ellipse at center, transparent 54%, rgba(72, 46, 20, 0.16) 100%),
+    radial-gradient(circle at 18% 24%, rgba(102, 68, 34, 0.07), transparent 32%),
+    repeating-linear-gradient(0deg, rgba(105, 74, 43, 0.03) 0px, rgba(105, 74, 43, 0.03) 1px, transparent 1px, transparent 32px);
+  box-shadow: inset 0 0 34px rgba(84, 54, 24, 0.14);
+}
+
+.codex-genealogy-card {
+  background-color: var(--graph-node-bg);
+  box-shadow: var(--graph-node-shadow);
+}
+
+.theme-steampunk .codex-genealogy-card {
+  background-image: linear-gradient(155deg, rgba(248, 210, 132, 0.08), rgba(14, 9, 5, 0.24));
+}
+
+.theme-neon .codex-genealogy-card,
+.theme-cyberpunk .codex-genealogy-card {
+  background-image: linear-gradient(160deg, rgba(0, 229, 255, 0.07), rgba(14, 17, 40, 0.1));
+}
+
+.theme-vintage .codex-genealogy-card,
+.theme-encyclopedia .codex-genealogy-card,
+.theme-archive .codex-genealogy-card,
+.theme-dossier .codex-genealogy-card,
+.theme-fantasy .codex-genealogy-card {
+  background-image: linear-gradient(180deg, rgba(249, 241, 224, 0.55), rgba(226, 211, 181, 0.35));
+}
+
+.theme-vitoriano .codex-genealogy-card,
+.theme-gothic .codex-genealogy-card {
+  background-image: linear-gradient(165deg, rgba(212, 175, 55, 0.08), rgba(12, 4, 7, 0.35));
+}
+
+.theme-cosmico .codex-genealogy-card {
+  background-image: linear-gradient(155deg, rgba(168, 85, 247, 0.11), rgba(103, 232, 249, 0.05));
+}
+
+.codex-family-stage {
+  border-radius: var(--theme-radius-lg);
+}
+
+/* 7. Restrained Theme Animations (Strictly respects prefers-reduced-motion) */
+@keyframes codex-gear-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .codex-gear-slow {
+    animation: codex-gear-rotate 90s linear infinite;
+  }
+  .codex-gear-reverse {
+    animation: codex-gear-rotate 75s linear infinite reverse;
+  }
+  .codex-orbit-slow {
+    animation: codex-gear-rotate 140s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codex-gear-slow,
+  .codex-gear-reverse,
+  .codex-orbit-slow {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   BASE BODY & SCROLLBAR STYLING
+   ========================================================================== */
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--theme-font-ui);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) var(--bg-secondary);
+}
+
+/* Custom Scrollbar Styling (Theme Adaptive) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* Sub-containers scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar,
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Touch / Coarse-pointer accessibility: keep hover-only actions reachable on touchscreens */
+@media (hover: none), (pointer: coarse) {
+  .codex-touch-show {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .codex-touch-flex {
+    display: inline-flex !important;
+  }
+
+  .codex-touch-hide {
+    display: none !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .codex-header-ornament {
+    opacity: 0.7;
+  }
+}
+
+/* Print styling */
+@media print {
+  .no-print,
+  #app-sidebar,
+  #app-header,
+  nav,
+  button,
+  .btn-action,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+
+  #printable-sheet {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .print-page-break {
+    page-break-before: always;
+  }
+
+  .sheet-card {
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
