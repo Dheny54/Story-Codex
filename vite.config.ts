@@ -4,13 +4,18 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {viteSingleFile} from 'vite-plugin-singlefile';
 
-export default defineConfig(({ command }) => {
+export default defineConfig(({ command, mode }) => {
   const disableHmr = process.env.DISABLE_HMR === 'true';
+  const isWebBuild =
+    mode === 'web' ||
+    process.env.NETLIFY === 'true' ||
+    process.env.STORY_CODEX_BUILD_TARGET === 'web';
   return {
-    base: './',
-    plugins: command === 'build'
-      ? [react(), tailwindcss(), viteSingleFile()]
-      : [react(), tailwindcss()],
+    base: isWebBuild ? '/' : './',
+    plugins:
+      command === 'build' && !isWebBuild
+        ? [react(), tailwindcss(), viteSingleFile()]
+        : [react(), tailwindcss()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -1094,7 +1094,9 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
       });
       await adapter.remove(basePath);
       await deps.db.deleteSyncMeta(projectId);
-      const idsToClear = pendingQueue.map((q) => q.id);
+      const idsToClear = pendingQueue
+        .filter((q) => q.storeName !== 'templates')
+        .map((q) => q.id);
       if (idsToClear.length > 0) await deps.db.clearSyncQueueItems(idsToClear);
       return { changedLocally: false };
     }
@@ -1218,6 +1220,7 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
           const idx = list.findIndex((i) => i.id === recordId);
           if (idx >= 0) list.splice(idx, 1);
           delete confirmedRecordHashes[key];
+          if (pendingUpsert) convergedQueueIds.push(pendingUpsert.id);
           changedLocally = true;
         }
       }
@@ -1458,6 +1461,8 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
         } else if (pendingIds.has(projKey)) {
           convergedQueueIds.push(projKey);
         }
+      } else if (shouldSkipStarterOverwrite && pendingIds.has(projKey)) {
+        convergedQueueIds.push(projKey);
       }
     }
 
@@ -1480,7 +1485,13 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
     // Push local Atlas binary assets
     for (const asset of localDataset.atlasAssets) {
       const key = `atlasAssets:${asset.id}`;
-      if (workingTombstones[key]) continue;
+      if (workingTombstones[key]) {
+        if (pendingIds.has(key)) {
+          const q = pendingQueue.find((item) => item.id === key);
+          if (q?.op === 'upsert') convergedQueueIds.push(key);
+        }
+        continue;
+      }
       const { payload, skipped } = await serializeAtlasAssetForRemote(asset);
       if (skipped) {
         persistentOversizeWarnings.set(skipped.assetId, skipped.reason);
@@ -1777,6 +1788,40 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
     };
     await deps.db.saveSyncMeta(nextMeta);
 
+    // Clean up orphaned/stale upsert queue entries whose records no longer exist locally (never touching conflicts or global templates)
+    const stagedQueueIdSet = new Set<string>();
+    for (const entry of stagedEntries) {
+      entry.queueIds?.forEach((qid) => stagedQueueIdSet.add(qid));
+    }
+    const convergedIdSet = new Set(convergedQueueIds);
+    const localAtlasAssetIds = new Set(localDataset.atlasAssets.map((a) => a.id));
+    for (const qItem of pendingQueue) {
+      if (qItem.op !== 'upsert' || qItem.storeName === 'templates') continue;
+      if (conflictKeys.has(qItem.id) || stagedQueueIdSet.has(qItem.id) || convergedIdSet.has(qItem.id)) {
+        continue;
+      }
+      if (qItem.storeName === 'projects') {
+        if (!freshLocalProj) {
+          convergedQueueIds.push(qItem.id);
+          convergedIdSet.add(qItem.id);
+        }
+        continue;
+      }
+      if (qItem.storeName === 'atlasAssets') {
+        if (!localAtlasAssetIds.has(qItem.recordId)) {
+          convergedQueueIds.push(qItem.id);
+          convergedIdSet.add(qItem.id);
+        }
+        continue;
+      }
+      const list = (localStoresMap as Record<string, any[]>)[qItem.storeName];
+      const existsLocally = Array.isArray(list) && list.some((item) => item.id === qItem.recordId);
+      if (!existsLocally) {
+        convergedQueueIds.push(qItem.id);
+        convergedIdSet.add(qItem.id);
+      }
+    }
+
     if (convergedQueueIds.length > 0) {
       await deps.db.clearSyncQueueItems(Array.from(new Set(convergedQueueIds)));
     }
@@ -1932,7 +1977,15 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
 
       // Push local -> remote
       for (const [itemId, localItem] of byItemKey.entries()) {
-        if (!isValidNomenItem(datasetKey, localItem)) continue;
+        if (!isValidNomenItem(datasetKey, localItem)) {
+          if (pendingIds.has(`${datasetKey}:${itemId}`)) {
+            pushUniqueWarning(
+              warningsOut,
+              `NOMEN (${datasetKey}): item local incompleto não enviado (${itemId}).`
+            );
+          }
+          continue;
+        }
         const fullKey = `${datasetKey}:${itemId}`;
         const localHash = stableRecordHash(localItem);
         const existingRemote = remoteBucket[encodeRtdbKey(itemId)] || remoteBucket[itemId];
@@ -1951,6 +2004,15 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
           });
         } else if (pendingIds.has(fullKey)) {
           convergedIds.push(fullKey);
+        }
+      }
+
+      // Clear stale NOMEN upsert queue items whose record no longer exists locally (or was tombstoned)
+      const datasetPrefix = `${datasetKey}:`;
+      for (const qItem of pendingQueue) {
+        if (qItem.op !== 'upsert' || qItem.dataset !== datasetKey) continue;
+        if (!byItemKey.has(qItem.itemId)) {
+          convergedIds.push(qItem.id || `${datasetPrefix}${qItem.itemId}`);
         }
       }
 
@@ -2248,8 +2310,10 @@ export function createFirebaseSyncEngine(deps: SyncEngineDependencies) {
       updatedByDeviceId: deviceId,
     };
 
-    if (options.allowUploadBack && options.adapter && options.uid && (!remotePrefs || shouldUploadMerged)) {
-      await options.adapter.set(`users/${options.uid}/meta/preferences`, mergedPayload);
+    if (options.allowUploadBack && options.adapter && options.uid) {
+      if (!remotePrefs || shouldUploadMerged) {
+        await options.adapter.set(`users/${options.uid}/meta/preferences`, mergedPayload);
+      }
       if (canSyncTemplates) {
         const pendingAll = await deps.db.getSyncQueue();
         const templateQueueIds = pendingAll

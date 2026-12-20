@@ -2152,5 +2152,66 @@ describe('Story Codex — Firebase Realtime Database Sync & Isolamento Completo'
     devA.engine.dispose();
     devB.engine.dispose();
   });
+
+  it('28. clears stale orphan/tombstoned/converged template queue items on sync and exposes pending item details in settings UI', async () => {
+    const rtdb = new InMemoryRealtimeDatabase();
+    const uid = 'uid_queue_28';
+    const devA = createSimulatedLocalDevice('dev_A_q28', rtdb);
+    devA.signIn({ uid, email: 'q28@test.com', displayName: 'Autor Q28' });
+
+    await devA.fakeDb.saveProject({
+      ...INITIAL_PROJECT,
+      id: 'proj_q28',
+      name: 'Universo Fila',
+      updatedAt: '2026-08-01T10:00:00.000Z',
+    });
+    await devA.fakeDb.saveTemplate({
+      id: 'tpl_same',
+      name: 'Modelo Igual',
+      type: 'personagem',
+      sections: [],
+      updatedAt: '2026-08-01T10:00:00.000Z',
+    });
+    await devA.engine.syncProjectNow('proj_q28');
+    assert.equal(devA.engine.getSyncStatusSnapshot().pendingCount, 0);
+
+    // Re-queue the exact same template (no diff against remote) + an orphan entity upsert
+    await devA.fakeDb.saveTemplate({
+      id: 'tpl_same',
+      name: 'Modelo Igual',
+      type: 'personagem',
+      sections: [],
+      updatedAt: '2026-08-01T10:00:00.000Z',
+    });
+    await devA.fakeDb.saveEntity({
+      id: 'ent_ghost',
+      projectId: 'proj_q28',
+      name: 'Fantasma',
+      type: 'personagem',
+      sections: [],
+      tags: [],
+      images: [],
+    });
+    // Simulate record vanishing locally while leaving its upsert queued
+    await devA.fakeDb.deleteRemoteSyncRecord('entities', 'ent_ghost');
+
+    assert.ok((await devA.fakeDb.getSyncQueue()).length >= 2);
+    await devA.engine.syncProjectNow('proj_q28');
+
+    assert.equal((await devA.fakeDb.getSyncQueue()).length, 0);
+    assert.equal(devA.engine.getSyncStatusSnapshot().pendingCount, 0);
+    assert.equal(devA.engine.getSyncStatusSnapshot().state, 'synced');
+
+    // Verify CloudSyncSettingsSection exposes expandable pending queue list & pending feedback
+    const settingsSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/settings/CloudSyncSettingsSection.tsx'),
+      'utf8'
+    );
+    assert.ok(settingsSrc.includes('Ver itens'));
+    assert.ok(settingsSrc.includes("latest.state === 'pending'"));
+    assert.ok(settingsSrc.includes('Itens aguardando sincronização'));
+
+    devA.engine.dispose();
+  });
 });
 

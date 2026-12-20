@@ -19,9 +19,11 @@ import { Project } from '../../types/codex';
 import {
   AppPreferences,
   StorageHealthSnapshot,
+  SyncChangeRecord,
   SyncConflictRecord,
   VersionSnapshotRecord,
 } from '../../types/settingsSyncShare';
+import { readNomenSyncQueue } from '../../nomen/utils/nomenBackupSync';
 import {
   GoogleAuthStateSnapshot,
   getFirebaseDatabaseDiagnostics,
@@ -90,6 +92,10 @@ export const CloudSyncSettingsSection: React.FC<CloudSyncSettingsSectionProps> =
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [conflicts, setConflicts] = useState<SyncConflictRecord[]>([]);
   const [snapshots, setSnapshots] = useState<VersionSnapshotRecord[]>([]);
+  const [pendingItems, setPendingItems] = useState<
+    Array<{ id: string; source: 'codex' | 'nomen'; store: string; recordId: string; projectId?: string; op: string; updatedAt: string }>
+  >([]);
+  const [showPendingDetails, setShowPendingDetails] = useState(false);
   const [remoteProjects, setRemoteProjects] = useState<
     Array<{ id: string; name: string; updatedAt: string }>
   >([]);
@@ -106,12 +112,34 @@ export const CloudSyncSettingsSection: React.FC<CloudSyncSettingsSectionProps> =
 
   const loadLocalDiagnostics = async () => {
     try {
-      const [c, s] = await Promise.all([
+      const [c, s, q] = await Promise.all([
         codexDB.getSyncConflicts(),
         codexDB.getVersionSnapshots(activePid),
+        codexDB.getSyncQueue(),
       ]);
+      const nomenQ = readNomenSyncQueue();
+      const combined = [
+        ...q.map((item: SyncChangeRecord) => ({
+          id: `codex:${item.id}`,
+          source: 'codex' as const,
+          store: item.storeName,
+          recordId: item.recordId,
+          projectId: item.projectId,
+          op: item.op,
+          updatedAt: item.updatedAt,
+        })),
+        ...nomenQ.map((item) => ({
+          id: `nomen:${item.id}`,
+          source: 'nomen' as const,
+          store: `NOMEN / ${item.dataset}`,
+          recordId: item.itemId,
+          op: item.op,
+          updatedAt: item.updatedAt,
+        })),
+      ];
       setConflicts(c);
       setSnapshots(s);
+      setPendingItems(combined);
     } catch {
       // ignore
     }
@@ -119,7 +147,7 @@ export const CloudSyncSettingsSection: React.FC<CloudSyncSettingsSectionProps> =
 
   useEffect(() => {
     loadLocalDiagnostics();
-  }, [activePid, syncStatus.lastSyncedAt, syncStatus.conflictsCount]);
+  }, [activePid, syncStatus.lastSyncedAt, syncStatus.conflictsCount, syncStatus.pendingCount]);
 
   const handleGoogleConnect = async () => {
     setBusyAction('auth');
@@ -156,6 +184,12 @@ export const CloudSyncSettingsSection: React.FC<CloudSyncSettingsSectionProps> =
         });
       } else if (latest.state === 'synced') {
         setFeedback({ type: 'ok', text: 'Sincronização em nuvem concluída com sucesso.' });
+      } else if (latest.state === 'pending') {
+        setShowPendingDetails(true);
+        setFeedback({
+          type: 'err',
+          text: `Sincronização concluída, mas ${latest.pendingCount} item(ns) permaneceram na fila local. Veja os detalhes abaixo.`,
+        });
       } else {
         setFeedback({
           type: 'err',
@@ -632,11 +666,46 @@ export const CloudSyncSettingsSection: React.FC<CloudSyncSettingsSectionProps> =
               </div>
               <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-color)]">
                 <div className="text-[10px] text-[var(--text-muted)]">Alterações pendentes</div>
-                <div className="font-semibold text-[var(--text-primary)] mt-0.5">
-                  {syncStatus.pendingCount}
+                <div className="flex items-center justify-between gap-2 mt-0.5">
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {syncStatus.pendingCount}
+                  </span>
+                  {syncStatus.pendingCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPendingDetails((prev) => !prev)}
+                      className="text-[10px] font-medium text-amber-400 hover:underline cursor-pointer"
+                    >
+                      {showPendingDetails ? 'Ocultar lista' : 'Ver itens'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
+
+            {showPendingDetails && pendingItems.length > 0 && (
+              <div className="p-2.5 rounded-lg border border-amber-500/30 bg-amber-500/5 space-y-1.5 text-[11px]">
+                <div className="font-semibold text-amber-400">
+                  Itens aguardando sincronização ({pendingItems.length})
+                </div>
+                <div className="max-h-40 overflow-y-auto space-y-1 pr-1">
+                  {pendingItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-2 py-1 rounded bg-[var(--bg-surface)]/80 border border-[var(--border-color)]/60"
+                    >
+                      <span className="font-mono text-[10px] text-[var(--text-primary)] break-all">
+                        {item.store} · {item.recordId}
+                        {item.projectId ? ` (${item.projectId})` : ''}
+                      </span>
+                      <span className="text-[10px] text-[var(--text-muted)] shrink-0">
+                        {item.op === 'delete' ? 'exclusão' : 'atualização'} · {formatDateTime(item.updatedAt)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {syncStatus.activeStep && (
               <div className="text-[11px] text-[var(--accent)] flex items-center gap-1.5">
